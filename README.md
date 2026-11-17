@@ -1,35 +1,41 @@
-# BÁO CÁO BÀI TẬP THỰC HÀNH - LAB 2
-## HỌC PHẦN: AN TOÀN VÀ BẢO MẬT THÔNG TIN
-### CHỦ ĐỀ: MÃ HÓA ĐỐI XỨNG HIỆN ĐẠI
-
----
-
-### THÔNG TIN SINH VIÊN
-- **Họ và tên:** [Điền Họ và Tên của bạn]
-- **MSSV:** [Điền MSSV của bạn]
-- **Lớp:** [Điền Lớp của bạn]
-- **Nhóm thực hành:** [Điền Nhóm]
-- **Ngày thực hiện:** [Điền Ngày]
-
----
-
-### 1. TỔNG QUAN NỘI DUNG THỰC HIỆN
-Bài thực hành triển khai các thuật toán mã hóa đối xứng hiện đại gồm:
-1. **Bài 2.1: Mật mã khối DES** (Chế độ CBC, đệm PKCS5Padding, sinh IV ngẫu nhiên).
-2. **Bài 2.2: Mật mã TripleDES (3DES)** (Chế độ CBC, khóa 24 byte).
-3. **Bài 2.3: Mật mã AES-256 (GCM)** (Kết hợp đăng ký / đăng nhập tài khoản băm mật khẩu PBKDF2-HMAC-SHA256, xác thực phiên bằng Ticket, kết nối và lưu lịch sử vào Microsoft SQL Server).
-4. **Bài 2.4: Mật mã dòng RC4** (Thuật toán KSA & PRGA, bản mã xuất dạng HEX).
-5. **Bài 2.5: Mật mã Twofish** (Sử dụng thư viện BouncyCastle, chế độ CBC, lưu và khôi phục file kèm IV).
-6. **Bài 2.6 (Nâng cao 01): AES-256 chế độ CTR** (Biến AES thành mã dòng, không đệm, quản lý Nonce).
-7. **Bài 2.6 (Nâng cao 02 - Python): AES-256-CBC bằng Python** (Giao diện Tkinter, sử dụng thư viện `cryptography`, có hàm tự kiểm thử `--self-test`).
-
----
-
-### 2. CẤU TRÚC THƯ MỤC
-```text
-LAB2_MSSV_HoTen/
-├── LAB2_MaHoaHienDai/        # Mã nguồn Java (Maven Project)
-│   ├── pom.xml               # Khai báo mssql-jdbc & BouncyCastle
+LAB 2 - MÃ HÓA ĐỐI XỨNG HIỆN ĐẠI
+1. Thông tin sinh viên
+Họ và tên: Nguyễn Hoàng Tiến Đạt
+MSSV: 1150080011
+Lớp: 11_ĐH_CNPM1
+Video demo: https://www.youtube.com/@tienatnguyenhoang7765
+2. Môi trường
+Host: Windows 11 64-bit
+Java Platform: OpenJDK 23 (hỗ trợ source/target 17), Apache NetBeans / IntelliJ IDEA, Maven 3.9+
+Cơ sở dữ liệu: Microsoft SQL Server Express (Port 14333, chế độ SQL Server Authentication, tài khoản lab2_user)
+Python: Python 3.11+, thư viện cryptography
+Quản lý mã nguồn: Git & GitHub
+3. Nội dung thực hành
+Khởi tạo dự án Maven: Xây dựng dự án LAB2_MaHoaHienDai với các phụ thuộc mssql-jdbc và BouncyCastle bcprov-jdk18on.
+Xây dựng lớp dùng chung: CipherUtil (chuyển đổi UTF-8, Base64, Hex, PBKDF2-HMAC-SHA256, sinh ngẫu nhiên an toàn) và FileTextIO (đọc/ghi file văn bản .txt).
+Cấu hình CSDL SQL Server: Chạy script tạo CSDL LAB2_MaHoaHienDai, bảng dbo.app_users, dbo.crypto_history và cấp quyền cho user lab2_user.
+Triển khai các thuật toán mã hóa (Java Swing):
+Bài 2.1 DES: Chế độ CBC, đệm PKCS5Padding, IV 8 byte ngẫu nhiên gắn kèm đầu bản mã Base64.
+Bài 2.2 TripleDES (3DES): Chế độ CBC, khóa 24 byte kiểm tra tính toàn vẹn độ dài khóa.
+Bài 2.3 AES-GCM & Quản lý người dùng: Đăng ký / đăng nhập tài khoản bằng PBKDF2 (120.000 vòng) kết hợp salt ngẫu nhiên, cấp Ticket phiên, mã hóa AES-256 xác thực toàn vẹn bằng GCM Tag, ghi log thao tác vào SQL Server.
+Bài 2.4 RC4: Mật mã dòng với thuật toán trộn KSA và sinh dòng khóa PRGA, xuất bản mã dạng HEX.
+Bài 2.5 Twofish: Sử dụng BouncyCastle chế độ CBC, khóa tạo từ SHA-256(Key), quản lý và lưu trữ tệp kèm định dạng IV=....
+Bài 2.6 (Nâng cao 01) AES-CTR: Biến AES thành mã dòng với Nonce 12 byte và bộ đếm 4 byte, mã hóa không cần đệm (độ dài bản mã = độ dài bản rõ).
+frm_Menu: Xây dựng bảng điều khiển trung tâm liên kết mở tất cả các form thực hành.
+Triển khai bài tập nâng cao 02 (Python): Viết chương trình aes_cbc_gui.py giao diện Tkinter thực hiện mã hóa AES-256-CBC với đệm PKCS7 và kiểm thử tự động --self-test.
+4. Kiểm tra kết quả
+2.1 DES: Mã hóa Xin chào Lab 2 - Mã hóa hiện đại! giải mã đúng nguyên bản; mỗi lần mã hóa sinh bản mã khác nhau nhờ IV ngẫu nhiên.
+2.2 TripleDES: Hoạt động chính xác với khóa 24 ký tự; nhập sai 23 ký tự lập tức cảnh báo lỗi.
+2.3 AES + SQL Server: Đăng ký tài khoản thành công lưu vào dbo.app_users (mật khẩu băm an toàn); đăng nhập thành công nhận Ticket 128-bit; ghi nhận lịch sử các thao tác ENCRYPT/DECRYPT vào bảng dbo.crypto_history.
+2.4 RC4: Chuỗi Plaintext với khóa Key tạo ra bản mã HEX chuẩn BBF316E8D940AF0AD3.
+2.5 Twofish: Mã hóa và giải mã chính xác; lưu file và mở lại khôi phục thành công giá trị IV.
+2.6 AES-CTR: Giải mã chuẩn xác, kiểm tra độ dài bản mã khớp hoàn toàn với độ dài bản rõ (không qua padding).
+Python AES-CBC: Tự kiểm thử py aes_cbc_gui.py --self-test đạt SELF-TEST OK trên cả 4 ca thử nghiệm văn bản dài và rỗng.
+5. Cấu trúc bài nộp
+text
+LAB2_1150080011_NguyenHoangTienDat/
+├── LAB2_MaHoaHienDai/        # Toàn bộ mã nguồn Java NetBeans/Maven
+│   ├── pom.xml
 │   └── src/main/java/week_02/
 │       ├── CipherUtil.java
 │       ├── FileTextIO.java
@@ -42,7 +48,7 @@ LAB2_MSSV_HoTen/
 │       ├── RC4Cipher.java
 │       ├── TwofishCipher.java
 │       ├── AESCTRCipher.java
-│       ├── frm_Menu.java      # Cửa sổ chính
+│       ├── frm_Menu.java
 │       ├── frm_KetNoiSQL.java
 │       ├── frm_LichSu.java
 │       ├── frm_DES.java
@@ -51,60 +57,11 @@ LAB2_MSSV_HoTen/
 │       ├── frm_RC4.java
 │       ├── frm_Twofish.java
 │       └── frm_AES_CTR.java
-├── LAB2_Python/              # Bài tập nâng cao Python
-│   └── aes_cbc_gui.py        # Ứng dụng Tkinter AES-CBC
-├── 01_Tao_CSDL.sql           # Script khởi tạo Database SQL Server
-├── 02_Tao_Tai_Khoan_SQL.sql  # Script tạo tài khoản và phân quyền SQL
-├── 03_Kiem_Tra_Du_Lieu.sql   # Script kiểm tra lịch sử bảng crypto_history
-├── screenshots/              # Thư mục chứa ảnh chụp kết quả kiểm thử
+├── LAB2_Python/
+│   └── aes_cbc_gui.py        # Chương trình giao diện Tkinter AES-CBC
+├── 01_Tao_CSDL.sql
+├── 02_Tao_Tai_Khoan_SQL.sql
+├── 03_Kiem_Tra_Du_Lieu.sql
+├── screenshots/              # Thư mục ảnh chụp kết quả kiểm thử các form
 ├── .gitignore
 └── README.md
-```
-
----
-
-### 3. HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY CHƯƠNG TRÌNH
-
-#### 3.1. Thiết lập Cơ sở dữ liệu SQL Server
-1. Mở SQL Server Management Studio (SSMS).
-2. Chạy lần lượt 2 script:
-   - `01_Tao_CSDL.sql` (Tạo Database `LAB2_MaHoaHienDai` và các bảng).
-   - `02_Tao_Tai_Khoan_SQL.sql` (Tạo tài khoản `lab2_user`, phân quyền).
-
-#### 3.2. Chạy ứng dụng Java
-- **Cách 1: Chạy bằng NetBeans**
-  1. Mở NetBeans -> **File** -> **Open Project...** -> chọn thư mục `LAB2_MaHoaHienDai`.
-  2. Bấm phím **F6** (hoặc Run Project) để khởi chạy form menu chính `frm_Menu`.
-- **Cách 2: Chạy bằng dòng lệnh (Maven)**
-  ```bash
-  cd LAB2_MaHoaHienDai
-  mvn clean compile exec:java
-  ```
-
-#### 3.3. Chạy ứng dụng Python
-1. Cài đặt thư viện yêu cầu:
-   ```bash
-   py -m pip install cryptography
-   ```
-2. Chạy kiểm thử tự động:
-   ```bash
-   py LAB2_Python/aes_cbc_gui.py --self-test
-   ```
-3. Mở giao diện:
-   ```bash
-   py LAB2_Python/aes_cbc_gui.py
-   ```
-
----
-
-### 4. HÌNH ẢNH MINH CHỨNG KẾT QUẢ KIỂM THỬ
-*(Chèn các ảnh chụp màn hình chạy từng bài vào thư mục `screenshots/`)*
-- `screenshots/menu_chinh.png`: Màn hình Menu chính frm_Menu.
-- `screenshots/des_test.png`: Kiểm thử mã hóa / giải mã DES.
-- `screenshots/tripledes_test.png`: Kiểm thử TripleDES.
-- `screenshots/aes_login_test.png`: Đăng ký, đăng nhập và mã hóa AES-GCM.
-- `screenshots/rc4_test.png`: Bản mã HEX của RC4.
-- `screenshots/twofish_test.png`: Sinh IV, mã hóa và lưu/mở file Twofish.
-- `screenshots/aes_ctr_test.png`: AES chế độ CTR.
-- `screenshots/python_aes_cbc.png`: Chạy giao diện Python và kết quả `--self-test`.
-- `screenshots/sql_history.png`: Xem bảng lịch sử trên form frm_LichSu và truy vấn SSMS.
